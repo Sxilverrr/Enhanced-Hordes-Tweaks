@@ -40,7 +40,6 @@ configurations {
 repositories {
     maven("https://maven.minecraftforge.net")
     maven("https://cursemaven.com") { content { includeGroup("curse.maven") } }
-    flatDir { dirs(rootProject.file("libs")) }
 }
 
 dependencies {

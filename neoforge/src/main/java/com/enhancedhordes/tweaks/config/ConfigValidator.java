@@ -43,7 +43,7 @@ public final class ConfigValidator {
         if (errors.isEmpty()) {
             LOGGER.info("[Enhanced Hordes Tweaks] Config validation passed.");
         } else {
-            LOGGER.warn("[Enhanced Hordes Tweaks] Enhanced Hordes Tweaks config validation failed — {} invalid entr{}:\n  - {}\nThese are not present on this Minecraft version and will simply have no effect.",
+            LOGGER.warn("[Enhanced Hordes Tweaks] Enhanced Hordes Tweaks config validation failed - {} invalid entr{}:\n  - {}\nThese are not present on this Minecraft version and will simply have no effect.",
                     errors.size(), errors.size() == 1 ? "y" : "ies", String.join("\n  - ", errors));
         }
     }

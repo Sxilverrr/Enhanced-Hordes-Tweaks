@@ -59,7 +59,7 @@ public class GameRuleHandler {
             children.setAccessible(true);
             literals.setAccessible(true);
         } catch (NoSuchFieldException e) {
-            LOGGER.error("[Enhanced Hordes Tweaks] Could not cache CommandNode reflection fields — /gamerule locking will be unavailable: {}", e.getMessage());
+            LOGGER.error("[Enhanced Hordes Tweaks] Could not cache CommandNode reflection fields - /gamerule locking will be unavailable: {}", e.getMessage());
         }
         COMMAND_NODE_CHILDREN = children;
         COMMAND_NODE_LITERALS = literals;
@@ -96,7 +96,7 @@ public class GameRuleHandler {
         if (!EnhancedHordesTweaksConfig.disableGameruleCommands) return;
 
         if (COMMAND_NODE_CHILDREN == null || COMMAND_NODE_LITERALS == null) {
-            LOGGER.warn("[Enhanced Hordes Tweaks] Skipping /gamerule locking — reflection fields unavailable.");
+            LOGGER.warn("[Enhanced Hordes Tweaks] Skipping /gamerule locking - reflection fields unavailable.");
             return;
         }
 
