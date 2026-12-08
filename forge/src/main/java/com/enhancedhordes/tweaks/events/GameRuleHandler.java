@@ -53,7 +53,6 @@ public class GameRuleHandler {
     @Nullable private static GameRules.Key<GameRules.BooleanValue> grHordeStacking;
     @Nullable private static GameRules.Key<GameRules.BooleanValue> grHordeMultiplying;
     @Nullable private static GameRules.Key<GameRules.IntegerValue> grIronGolemRegenPower;
-    @Nullable private static GameRules.Key<GameRules.IntegerValue> grHordeSmashingPower;
 
     static {
         Field children = null;
@@ -91,9 +90,6 @@ public class GameRuleHandler {
         } catch (Throwable t) {
             LOGGER.error("[Enhanced Hordes Tweaks] Failed to resolve Enhanced Hordes game rule keys: {}", t.getMessage());
         }
-        try {
-            grHordeSmashingPower = (GameRules.Key<GameRules.IntegerValue>) cls.getField("HORDE_SMASHING_POWER").get(null);
-        } catch (Throwable ignored) {}
     }
 
     @SubscribeEvent
@@ -210,9 +206,6 @@ public class GameRuleHandler {
         rules.getRule(grIronGolemRegenPower)
                 .set(EnhancedHordesTweaksConfig.enableIronGolemRegen
                         ? EnhancedHordesTweaksConfig.ironGolemRegenPower : 0, null);
-        if (grHordeSmashingPower != null) {
-            rules.getRule(grHordeSmashingPower).set(EnhancedHordesTweaksConfig.hordeSmashingPower, null);
-        }
         lastStackingValue = null;
         lastMultiplyingValue = null;
         syncFeatureRules(level);

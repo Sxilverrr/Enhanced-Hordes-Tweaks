@@ -39,7 +39,6 @@ public class EnhancedHordesTweaksPackResources implements PackResources {
                 : EnhancedHordesTweaksConfig.enableZombifiedPiglinCrossbow ? EnhancedHordesTweaksConfig.intelligentPiglins
                 : without(EnhancedHordesTweaksConfig.intelligentPiglins, "minecraft:zombified_piglin"));
         tag("block/hidden_zombie_blocks", EnhancedHordesTweaksConfig.enableHiddenZombies ? EnhancedHordesTweaksConfig.hiddenZombieBlocks : List.of());
-        tag("block/horde_breakable", EnhancedHordesTweaksConfig.enableHordeBlockBreaking ? EnhancedHordesTweaksConfig.hordeBreakableBlocks : List.of("minecraft:air"));
     }
 
     private void tag(String path, List<? extends String> values) {

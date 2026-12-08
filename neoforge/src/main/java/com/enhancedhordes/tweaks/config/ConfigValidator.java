@@ -33,7 +33,6 @@ public final class ConfigValidator {
         validateEntityList("hostilityTargetMobs", EnhancedHordesTweaksConfig.hostilityTargetMobs, errors);
 
         validateBlockList("hiddenZombieBlocks", EnhancedHordesTweaksConfig.hiddenZombieBlocks, errors);
-        validateBlockList("hordeBreakableBlocks", EnhancedHordesTweaksConfig.hordeBreakableBlocks, errors);
         validateBlockList("hordeMentalityTier1Blocks", EnhancedHordesTweaksConfig.hordeMentalityTier1Blocks, errors);
         validateBlockList("hordeMentalityTier2Blocks", EnhancedHordesTweaksConfig.hordeMentalityTier2Blocks, errors);
         validateBlockList("hordeMentalityTier3Blocks", EnhancedHordesTweaksConfig.hordeMentalityTier3Blocks, errors);

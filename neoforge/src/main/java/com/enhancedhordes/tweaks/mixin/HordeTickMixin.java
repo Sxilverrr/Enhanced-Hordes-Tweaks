@@ -2,9 +2,6 @@ package com.enhancedhordes.tweaks.mixin;
 
 import com.enhancedhordes.tweaks.config.ConfigCache;
 import com.enhancedhordes.tweaks.config.EnhancedHordesTweaksConfig;
-import com.enhancedhordes.tweaks.util.BlockSupportUtil;
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -14,9 +11,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.Event;
 import org.spongepowered.asm.mixin.Mixin;
@@ -103,33 +97,11 @@ public class HordeTickMixin {
 
     @Redirect(method = EXECUTE,
         at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/Block;dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;)V",
-            remap = false),
-        require = 1)
-    private static void redirectBlockDropResources(BlockState state, LevelAccessor level, BlockPos pos, BlockEntity blockEntity) {
-        if (shouldAllowEHBreak(level, pos, state)) {
-            Block.dropResources(state, level, pos, blockEntity);
-        }
-    }
-
-    @Redirect(method = EXECUTE,
-        at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/level/LevelAccessor;destroyBlock(Lnet/minecraft/core/BlockPos;Z)Z",
-            remap = false),
-        require = 1)
-    private static boolean redirectLevelDestroyBlock(LevelAccessor level, BlockPos pos, boolean drop) {
-        BlockState state = level.getBlockState(pos);
-        if (!shouldAllowEHBreak(level, pos, state)) return false;
-        return level.destroyBlock(pos, drop);
-    }
-
-    @Redirect(method = EXECUTE,
-        at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z",
             remap = false),
         require = 1)
     private static boolean redirectGameRule(GameRules rules, GameRules.Key<GameRules.BooleanValue> key) {
-        if (!rules.getBoolean(key)) return false;
+        if (key == GameRules.RULE_MOBGRIEFING || !rules.getBoolean(key)) return false;
         if (!(currentEntity() instanceof Mob mob)) return true;
         LivingEntity target = mob.getTarget();
         return switch (key.getId()) {
@@ -159,24 +131,5 @@ public class HordeTickMixin {
     private static Entity currentEntity() {
         java.lang.ref.WeakReference<Entity> ref = CURRENT_ENTITY.get();
         return ref == null ? null : ref.get();
-    }
-
-    private static boolean shouldAllowEHBreak(LevelAccessor level, BlockPos pos, BlockState state) {
-        if (!EnhancedHordesTweaksConfig.enableHordeBlockBreaking) return false;
-        if (level instanceof net.minecraft.world.level.Level concrete
-                && !EnhancedHordesTweaksConfig.daysElapsedReached(
-                        concrete, EnhancedHordesTweaksConfig.featuresDaysBeforeActivation)) {
-            return false;
-        }
-        if (!EnhancedHordesTweaksConfig.hordeBabyBlockBreaking
-                && currentEntity() instanceof Mob mob && mob.isBaby()) {
-            return false;
-        }
-        if (EnhancedHordesTweaksConfig.hordeMentalityProtectSupportingBlocks
-                && level instanceof ServerLevel serverLevel
-                && BlockSupportUtil.wouldOrphanNeighbor(serverLevel, pos, state)) {
-            return false;
-        }
-        return true;
     }
 }

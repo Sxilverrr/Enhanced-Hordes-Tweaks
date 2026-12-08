@@ -40,28 +40,8 @@ public class BlockRegenerationHandler {
     private static final Random RANDOM = new Random();
 
     private static final int SCAN_INTERVAL = 20;
-    private static final int SCAN_RADIUS = 4;
-    private static final int MAX_PLAYER_BROKEN = 2000;
 
     private static final Map<ResourceKey<Level>, LevelRegenData> levelData = new HashMap<>();
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (!EnhancedHordesTweaksConfig.enableBlockRegeneration) return;
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
-
-        BlockPos pos = event.getPos().immutable();
-        LevelRegenData data = getOrCreate(level.dimension());
-        forgetQueued(data, pos);
-        data.playerBroken.add(pos);
-
-        while (data.playerBroken.size() > MAX_PLAYER_BROKEN) {
-            Iterator<BlockPos> it = data.playerBroken.iterator();
-            if (!it.hasNext()) break;
-            it.next();
-            it.remove();
-        }
-    }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
@@ -92,17 +72,12 @@ public class BlockRegenerationHandler {
 
         Direction pushDirection = resolver.getPushDirection();
         for (BlockPos pos : resolver.getToPush()) {
-            forgetPosition(data, pos);
-            forgetPosition(data, pos.relative(pushDirection));
+            forgetQueued(data, pos);
+            forgetQueued(data, pos.relative(pushDirection));
         }
         for (BlockPos pos : resolver.getToDestroy()) {
-            forgetPosition(data, pos);
+            forgetQueued(data, pos);
         }
-    }
-
-    private static void forgetPosition(LevelRegenData data, BlockPos pos) {
-        data.prevSnapshot.remove(pos);
-        forgetQueued(data, pos);
     }
 
     @SubscribeEvent
@@ -117,7 +92,6 @@ public class BlockRegenerationHandler {
         if (scanTick) {
             data.ticksSinceLastScan = 0;
             List<BlockPos> mobPositions = collectHordeMobPositions(level);
-            scanForBreaks(level, data, mobPositions);
             processWaitingForClear(level, data, mobPositions);
             processPausedRegen(level, data, mobPositions);
             processRegenQueue(level, data, mobPositions);
@@ -138,47 +112,10 @@ public class BlockRegenerationHandler {
         if (!EnhancedHordesTweaksConfig.enableBlockRegeneration) return;
         LevelRegenData data = getOrCreate(level.dimension());
 
-        if (data.playerBroken.contains(pos)) return;
         if (data.regenQueue.containsKey(pos) || data.waitingForClear.containsKey(pos)) return;
 
         enqueue(level, data, pos, state);
         scheduleCompanion(level, data, pos, state);
-    }
-
-    private static void scanForBreaks(ServerLevel level, LevelRegenData data, List<BlockPos> mobPositions) {
-        for (Map.Entry<BlockPos, BlockState> entry : data.prevSnapshot.entrySet()) {
-            BlockPos pos = entry.getKey();
-            BlockState prevState = entry.getValue();
-            BlockState currentState = level.getBlockState(pos);
-
-            if (currentState.isAir() && !prevState.isAir()) {
-                if (data.playerBroken.remove(pos)) {
-                    continue;
-                } else if (!data.regenQueue.containsKey(pos) && !data.waitingForClear.containsKey(pos)) {
-                    enqueue(level, data, pos, prevState);
-                    scheduleCompanion(level, data, pos, prevState);
-                }
-            }
-        }
-
-        Map<BlockPos, BlockState> newSnapshot = new HashMap<>();
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (BlockPos mobPos : mobPositions) {
-            for (int dx = -SCAN_RADIUS; dx <= SCAN_RADIUS; dx++) {
-                for (int dy = -2; dy <= 2; dy++) {
-                    for (int dz = -SCAN_RADIUS; dz <= SCAN_RADIUS; dz++) {
-                        cursor.set(mobPos.getX() + dx, mobPos.getY() + dy, mobPos.getZ() + dz);
-                        if (newSnapshot.containsKey(cursor)) continue;
-                        BlockState state = level.getBlockState(cursor);
-                        if (!state.isAir() && ConfigCache.isHordeBreakable(state)) {
-                            newSnapshot.put(cursor.immutable(), state);
-                        }
-                    }
-                }
-            }
-        }
-
-        data.prevSnapshot = newSnapshot;
     }
 
     private static boolean isUpperHalf(BlockState state) {
@@ -238,7 +175,6 @@ public class BlockRegenerationHandler {
         if (companionPos == null) return;
         companionPos = companionPos.immutable();
 
-        if (data.playerBroken.contains(companionPos)) return;
         if (data.regenQueue.containsKey(companionPos) || data.waitingForClear.containsKey(companionPos)) return;
 
         BlockState companionState = level.getBlockState(companionPos);
@@ -306,6 +242,7 @@ public class BlockRegenerationHandler {
     }
 
     private static boolean isMobNearby(BlockPos pos, List<BlockPos> mobPositions, double radiusSq) {
+        if (!EnhancedHordesTweaksConfig.requireMobsClearedBeforeRegen) return false;
         for (BlockPos mobPos : mobPositions) {
             if (pos.distSqr(mobPos) <= radiusSq) return true;
         }
@@ -429,6 +366,8 @@ public class BlockRegenerationHandler {
                 continue;
             }
 
+            if (!regen.blockState().canSurvive(level, pos)) continue;
+
             if (requirePlayers) {
                 if (level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(playerRadius)).isEmpty()) {
                     continue;
@@ -514,7 +453,6 @@ public class BlockRegenerationHandler {
                                    BlockPos pos, BlockState state) {
         BlockState correctedState = Block.updateFromNeighbourShapes(state, level, pos);
         level.setBlock(pos, correctedState, Block.UPDATE_ALL);
-        data.prevSnapshot.put(pos, state);
 
         if (EnhancedHordesTweaksConfig.showRegenerationParticles) {
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
@@ -535,10 +473,8 @@ public class BlockRegenerationHandler {
 
     private static class LevelRegenData {
         final Map<BlockPos, PendingRegen> regenQueue = new HashMap<>();
-        final Set<BlockPos> playerBroken = new LinkedHashSet<>();
         final Map<BlockPos, BlockState> waitingForClear = new HashMap<>();
         final Map<BlockPos, PausedRegen> pausedRegen = new HashMap<>();
-        Map<BlockPos, BlockState> prevSnapshot = new HashMap<>();
         int ticksSinceLastScan = 0;
         long lastStaggerTick = 0L;
     }

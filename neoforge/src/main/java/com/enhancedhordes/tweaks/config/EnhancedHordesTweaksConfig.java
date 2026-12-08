@@ -150,13 +150,6 @@ public class EnhancedHordesTweaksConfig {
             )
             .define("features.hordeBabyThrow", true);
 
-    private static final ModConfigSpec.BooleanValue HORDE_BABY_BLOCK_BREAKING = BUILDER
-            .comment(
-                "Allow baby horde mobs to break blocks from the hordeBreakableBlocks list while pathfinding.",
-                "Has no effect if enableHordeBlockBreaking is false."
-            )
-            .define("features.hordeBabyBlockBreaking", false);
-
     private static final ModConfigSpec.BooleanValue ENABLE_HORDE_MULTIPLYING = BUILDER
             .comment(
                 "Enable horde multiplying, mobs digging up additional reinforcements from the ground.",
@@ -238,21 +231,6 @@ public class EnhancedHordesTweaksConfig {
                 "Note: Disabling this also prevents horde multiplying from triggering, even if enableHordeMultiplying is true."
             )
             .define("features.enableHiddenZombies", true);
-
-    private static final ModConfigSpec.BooleanValue ENABLE_HORDE_BLOCK_BREAKING = BUILDER
-            .comment(
-                "Enable horde mobs breaking blocks while pathfinding. This overrides the hordeBreakableBlocks list. "
-            )
-            .define("features.enableHordeBlockBreaking", true);
-
-    private static final ModConfigSpec.IntValue HORDE_SMASHING_POWER = BUILDER
-            .comment(
-                "The number of horde mobs grouped together that will smash through nearby blocks regardless of block hardness.",
-                "Sets the 'hordeSmashingPower' game rule. 0 disables smashing.",
-                "Only works on Minecraft 1.20.1 and newer.",
-                "Range: 0 ~ 100"
-            )
-            .defineInRange("features.hordeSmashingPower", 0, 0, 100);
 
     private static final ModConfigSpec.BooleanValue ENABLE_HORDE_SWIMMING = BUILDER
             .comment(
@@ -519,26 +497,6 @@ public class EnhancedHordesTweaksConfig {
                     obj -> obj instanceof String
             );
 
-    private static final ModConfigSpec.ConfigValue<List<? extends String>> HORDE_BREAKABLE_BLOCKS = BUILDER
-            .comment(
-                "Blocks that horde mobs can break while pathfinding.",
-                "Accepts block IDs and block tags."
-            )
-            .defineListAllowEmpty("blockTags.hordeBreakableBlocks",
-                    List.of(
-                            "#minecraft:leaves",
-                            "#minecraft:crops",
-                            "minecraft:moss_carpet",
-                            "minecraft:turtle_egg",
-                            "minecraft:bamboo_sapling",
-                            "minecraft:bamboo",
-                            "minecraft:ice",
-                            "minecraft:frosted_ice",
-                            "minecraft:pointed_dripstone"
-                    ),
-                    obj -> obj instanceof String
-            );
-
     // -----------------------------------------------------------------------
     // Block Regeneration
     // -----------------------------------------------------------------------
@@ -593,7 +551,8 @@ public class EnhancedHordesTweaksConfig {
 
     private static final ModConfigSpec.BooleanValue CANCEL_REGEN_ON_MOB_RETURN = BUILDER
             .comment(
-                "Cancel a block's regeneration and wait again if a horde mob re-enters the area."
+                "Cancel a block's regeneration and wait again if a horde mob re-enters the area.",
+                "Has no effect if requireMobsClearedBeforeRegen is false."
             )
             .define("blockRegeneration.cancelRegenOnMobReturn", true);
 
@@ -672,7 +631,8 @@ public class EnhancedHordesTweaksConfig {
 
     private static final ModConfigSpec.BooleanValue ENABLE_HORDE_MENTALITY = BUILDER
             .comment(
-                "Enable horde mentality: grouped horde mobs can break harder blocks together."
+                "Enable horde mentality: grouped horde mobs can break harder blocks together.",
+                "Replaces Enhanced Hordes' own block breaking, which is always disabled."
             )
             .define("hordeMentality.enableHordeMentality", false);
 
@@ -1662,7 +1622,6 @@ public class EnhancedHordesTweaksConfig {
     public static int hordeFireDamageResistance;
     public static boolean hordeFallDamageImmunity;
     public static boolean hordeBabyThrow;
-    public static boolean hordeBabyBlockBreaking;
     public static boolean hordeBabyFireSpeedBoost;
     public static boolean enableHordeMultiplying;
     public static boolean hordeStackingRequiresTarget;
@@ -1676,8 +1635,6 @@ public class EnhancedHordesTweaksConfig {
     public static boolean enableLeapingMobs;
     public static boolean enableIntelligentPiglins;
     public static boolean enableHiddenZombies;
-    public static boolean enableHordeBlockBreaking;
-    public static int hordeSmashingPower;
     public static boolean disableGameruleCommands;
     public static int featuresDaysBeforeActivation;
 
@@ -1703,7 +1660,6 @@ public class EnhancedHordesTweaksConfig {
     public static List<? extends String> intelligentPiglins;
 
     public static List<? extends String> hiddenZombieBlocks;
-    public static List<? extends String> hordeBreakableBlocks;
 
     public static boolean enableBlockRegeneration;
     public static int regenerationDelaySeconds;
@@ -1884,7 +1840,6 @@ public class EnhancedHordesTweaksConfig {
         hordeFireDamageResistance = HORDE_FIRE_DAMAGE_RESISTANCE.get();
         hordeFallDamageImmunity = HORDE_FALL_DAMAGE_IMMUNITY.get();
         hordeBabyThrow = HORDE_BABY_THROW.get();
-        hordeBabyBlockBreaking = HORDE_BABY_BLOCK_BREAKING.get();
         hordeBabyFireSpeedBoost = HORDE_BABY_FIRE_SPEED_BOOST.get();
         enableHordeMultiplying = ENABLE_HORDE_MULTIPLYING.get();
         hordeStackingRequiresTarget = HORDE_STACKING_REQUIRES_TARGET.get();
@@ -1898,8 +1853,6 @@ public class EnhancedHordesTweaksConfig {
         enableLeapingMobs = ENABLE_LEAPING_MOBS.get();
         enableIntelligentPiglins = ENABLE_INTELLIGENT_PIGLINS.get();
         enableHiddenZombies = ENABLE_HIDDEN_ZOMBIES.get();
-        enableHordeBlockBreaking = ENABLE_HORDE_BLOCK_BREAKING.get();
-        hordeSmashingPower = HORDE_SMASHING_POWER.get();
         disableGameruleCommands = DISABLE_GAMERULE_COMMANDS.get();
         featuresDaysBeforeActivation = FEATURES_DAYS_BEFORE_ACTIVATION.get();
 
@@ -1929,7 +1882,6 @@ public class EnhancedHordesTweaksConfig {
         intelligentPiglins = INTELLIGENT_PIGLINS.get();
 
         hiddenZombieBlocks = HIDDEN_ZOMBIE_BLOCKS.get();
-        hordeBreakableBlocks = HORDE_BREAKABLE_BLOCKS.get();
 
         enableBlockRegeneration = ENABLE_BLOCK_REGENERATION.get();
         regenerationDelaySeconds = REGENERATION_DELAY_SECONDS.get();

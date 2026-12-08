@@ -27,7 +27,6 @@ public final class ConfigCache {
     private static IdTagSet<EntityType<?>> hostileMobs = IdTagSet.empty();
     private static IdTagSet<EntityType<?>> hostilityTargetMobs = IdTagSet.empty();
 
-    private static IdTagSet<Block> hordeBreakableBlocks = IdTagSet.empty();
     private static List<IdTagSet<Block>> tierBlocks = Collections.nCopies(4, IdTagSet.empty());
     private static IdTagSet<Block> blacklistBlocks = IdTagSet.empty();
 
@@ -49,8 +48,6 @@ public final class ConfigCache {
         intelligentTeamMobs = entities(EnhancedHordesTweaksConfig.intelligentTeamMobs);
         hostileMobs = entities(EnhancedHordesTweaksConfig.hostileMobs);
         hostilityTargetMobs = entities(EnhancedHordesTweaksConfig.hostilityTargetMobs);
-
-        hordeBreakableBlocks = blocks(EnhancedHordesTweaksConfig.hordeBreakableBlocks);
 
         List<IdTagSet<Block>> tiers = new ArrayList<>();
         List<String> cumulative = new ArrayList<>();
@@ -112,11 +109,6 @@ public final class ConfigCache {
     public static boolean hasHordeMobs() {
         rebuildIfNeeded();
         return !hordeMobs.isEmpty();
-    }
-
-    public static boolean isHordeBreakable(BlockState state) {
-        rebuildIfNeeded();
-        return hordeBreakableBlocks.contains(state.getBlock(), state::is);
     }
 
     public static boolean isMentalityBlacklisted(BlockState state) {
